@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SALINEWIN OVERLOAD</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050000;color:white;
+ font-family:Consolas,monospace;overflow:hidden;
+}
+.screen{
+ position:fixed;inset:0;display:flex;
+ justify-content:center;align-items:center;
+ flex-direction:column;text-align:center;padding:20px;
+}
+#intro{
+ background:radial-gradient(circle,#300000,#050000 70%);
+}
+.logo{
+ color:#ff1717;font-size:clamp(38px,8vw,76px);
+ font-weight:900;letter-spacing:8px;
+ text-shadow:0 0 15px red,0 0 40px #a00000;
+ animation:flicker 3s infinite;
+}
+.subtitle{color:#777;letter-spacing:3px;margin:15px}
+h2{color:#ff2525;letter-spacing:3px}
+button{
+ background:#160707;color:#ff3333;
+ border:1px solid #a00000;padding:14px 22px;
+ font-family:inherit;font-size:14px;cursor:pointer;
+}
+button:hover{background:#740000;color:white;
+ box-shadow:0 0 20px red}
+.buttons{display:flex;gap:15px;margin-top:25px;flex-wrap:wrap;justify-content:center}
+.small{font-size:11px;color:#666;margin-top:35px}
+#horror{display:none;background:#030303}
+.eye{
+ font-size:100px;color:#ff1010;
+ text-shadow:0 0 25px red,0 0 65px red;
+ animation:eye 2s infinite;
+}
+.warning{color:red;font-size:clamp(22px,5vw,42px);
+ text-shadow:0 0 15px red;margin:20px}
+#messages{
+ width:min(600px,90vw);height:190px;
+ overflow:hidden;color:#ff4040;font-size:14px;
+}
+.error{
+ border:1px solid #730000;background:#170000;
+ padding:9px;margin:6px;animation:appear .3s;
+}
+#glitch{
+ position:fixed;inset:0;pointer-events:none;
+ opacity:0;background:repeating-linear-gradient(
+ transparent 0px,transparent 3px,
+ rgba(255,0,0,.13) 4px);
+}
+#exit{position:fixed;bottom:20px;right:20px}
+#musicBtn{position:fixed;bottom:20px;left:20px}
+#counter{color:#555;font-size:12px}
+#musicStatus{color:#777;font-size:11px;margin:8px}
+@keyframes flicker{
+ 0%,95%,100%{opacity:1}
+ 96%{opacity:.3}98%{opacity:.8}
+}
+@keyframes eye{
+ 0%,100%{transform:scale(1);opacity:.7}
+ 50%{transform:scale(1.15);opacity:1}
+}
+@keyframes appear{
+ from{opacity:0;transform:translateY(10px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes shake{
+ 0%,100%{transform:translate(0)}
+ 25%{transform:translate(3px,-2px)}
+ 75%{transform:translate(-3px,2px)}
+}
+body.active{animation:shake .15s infinite}
+</style>
+</head>
+<body>
+
+<audio id="soundtrack"
+ src="salinewin-overload.mp3"
+ loop preload="auto"></audio>
+
+<div id="intro" class="screen">
+ <div class="logo">SALINEWIN<br>OVERLOAD</div>
+ <div class="subtitle">UNKNOWN USER. UNKNOWN ORIGIN.</div>
+
+ <h2>DO YOU WANT TO CONTINUE?</h2>
+ <p style="color:#888">You are about to enter an unknown experience.</p>
+
+ <div class="buttons">
+  <button onclick="start()">YES — CONTINUE</button>
+  <button onclick="leave()">NO — EXIT</button>
+ </div>
+
+ <div class="small">
+ FICTIONAL HORROR SIMULATION<br>
+ NO REAL INFECTION OR SYSTEM CHANGES
+ </div>
+</div>
+
+<div id="horror" class="screen">
+ <div class="eye">◉</div>
+ <div class="warning" id="warning">
+ SOMETHING IS WATCHING.
+ </div>
+ <div id="messages"></div>
+ <div id="counter">SYSTEM STATUS: UNKNOWN</div>
+ <div id="musicStatus">SOUNDTRACK: READY</div>
+ <button id="musicBtn" onclick="toggleMusic()">MUSIC: ON</button>
+ <button id="exit" onclick="leave()">EMERGENCY EXIT</button>
+</div>
+
+<div id="glitch"></div>
+
+<script>
+let running=false;
+let timer=null;
+let count=0;
+
+const soundtrack=document.getElementById("soundtrack");
+
+const messages=[
+ "SALINEWIN OVERLOAD DETECTED",
+ "UNKNOWN PROCESS IDENTIFIED",
+ "ERROR: IDENTITY NOT FOUND",
+ "UNKNOWN USER CONNECTED",
+ "SYSTEM RESPONSE: ???",
+ "WARNING: SIGNAL DETECTED",
+ "WHO ARE YOU?",
+ "UNKNOWN POWER DETECTED",
+ "CONNECTION LOST",
+ "ARE YOU STILL THERE?"
+];
+
+function start(){
+ if(running)return;
+ running=true;
+
+ document.getElementById("intro").style.display="none";
+ document.getElementById("horror").style.display="flex";
+
+ document.documentElement.requestFullscreen?.().catch(()=>{});
+
+ document.body.classList.add("active");
+
+ // Start soundtrack after the user's click
+ soundtrack.volume=0.65;
+ soundtrack.play().then(()=>{
+  document.getElementById("musicStatus").textContent=
+   "SOUNDTRACK: PLAYING";
+ }).catch(()=>{
+  document.getElementById("musicStatus").textContent=
+   "SOUNDTRACK: FILE NOT FOUND — CHECK MP3";
+  document.getElementById("musicBtn").textContent=
+   "MUSIC: UNAVAILABLE";
+ });
+
+ timer=setInterval(()=>{
+  if(!running)return;
+  addMessage();
+  count++;
+
+  if(count%5===0)glitch();
+
+  if(count===8){
+   document.getElementById("warning").textContent=
+    "UNKNOWN POWER.";
+  }
+  if(count===15){
+   document.getElementById("warning").textContent=
+    "YOU WERE NEVER ALONE.";
+  }
+ },1600);
+}
+
+function addMessage(){
+ const box=document.getElementById("messages");
+ const item=document.createElement("div");
+ item.className="error";
+ item.textContent=messages[
+  Math.floor(Math.random()*messages.length)
+ ];
+ box.prepend(item);
+ while(box.children.length>6)box.lastChild.remove();
+
+ document.getElementById("counter").textContent=
+  "SIMULATION EVENTS: "+count;
+}
+
+function glitch(){
+ const layer=document.getElementById("glitch");
+ layer.style.opacity="1";
+ setTimeout(()=>layer.style.opacity="0",180);
+}
+
+function toggleMusic(){
+ if(soundtrack.paused){
+  soundtrack.play().then(()=>{
+   document.getElementById("musicBtn").textContent="MUSIC: ON";
+   document.getElementById("musicStatus").textContent="SOUNDTRACK: PLAYING";
+  }).catch(()=>{
+   document.getElementById("musicStatus").textContent="SOUNDTRACK: FILE NOT FOUND";
+  });
+ }else{
+  soundtrack.pause();
+  document.getElementById("musicBtn").textContent="MUSIC: OFF";
+  document.getElementById("musicStatus").textContent="SOUNDTRACK: PAUSED";
+ }
+}
+
+function leave(){
+ running=false;
+ clearInterval(timer);
+ soundtrack.pause();
+ soundtrack.currentTime=0;
+
+ document.body.classList.remove("active");
+
+ if(document.fullscreenElement){
+  document.exitFullscreen?.().catch(()=>{});
+ }
+
+ document.getElementById("horror").style.display="none";
+ document.getElementById("intro").style.display="flex";
+ document.getElementById("messages").innerHTML="";
+ document.getElementById("warning").textContent="SOMETHING IS WATCHING.";
+ document.getElementById("counter").textContent="SYSTEM STATUS: UNKNOWN";
+ document.getElementById("musicStatus").textContent="SOUNDTRACK: READY";
+ document.getElementById("musicBtn").textContent="MUSIC: ON";
+ count=0;
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  leave();
+ }
+});
+</script>
+</body>
+</html>
